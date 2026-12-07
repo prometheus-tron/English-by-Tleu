@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
@@ -64,7 +65,7 @@ const lessons = [
  ]},
  {title:"Знакомство",desc:"Имя и простые фразы",items:[
   ["Как сказать «Меня зовут Анна»?","My name is Anna","I am Anna name",["My name is Anna","I am Anna name","Name my Anna"],"My name is… — Меня зовут…"],
-  ["Выбери перевод: Nice to meet you","Приятно познакомиться","Как тебя зовут?","Приятно познакомиться",["Приятно познакомиться","Где ты живёшь?","До завтра"],"Nice to meet you — Приятно познакомиться."],
+  ["Выбери перевод: Nice to meet you","Приятно познакомиться","Как тебя зовут?",["Приятно познакомиться","Где ты живёшь?","До завтра"],"Nice to meet you — Приятно познакомиться."],
   ["Как спросить «Как тебя зовут?»","What is your name?","How old are you?",["What is your name?","How old are you?","Where are you?"],"What is your name? — Как тебя зовут?"],
   ["Выбери правильный вариант: I ___ Alex.","am","is",["am","is","are"],"С местоимением I используется am."],
   ["Переведи: I am from Kazakhstan","Я из Казахстана","Я живу в Англии",["Я из Казахстана","Я говорю по-английски","Я люблю Казахстан"],"I am from… — Я из…"]
@@ -112,39 +113,150 @@ const lessons = [
   ["Выбери правильное: I ___ English.","like","likes",["like","likes","liking"],"С I используем like, без -s."]
  ]}
 ];
-let completed = JSON.parse(localStorage.getItem("eng_completed")||"[]");
+
+let completed = [];
+try {
+ const saved = JSON.parse(localStorage.getItem("eng_completed") || "[]");
+ if (Array.isArray(saved)) completed = saved.filter(i => Number.isInteger(i) && i >= 0 && i < lessons.length);
+} catch(e) {
+ completed = [];
+}
+
 let currentLesson=0, step=0, selected=null, correctCount=0, checked=false;
 const $=id=>document.getElementById(id);
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
-function save(){localStorage.setItem("eng_completed",JSON.stringify(completed))}
+
+function show(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+}
+
+function save(){
+ localStorage.setItem("eng_completed",JSON.stringify(completed));
+}
+
 function renderHome(){
  $("progressLabel").textContent=`${completed.length} из ${lessons.length} уроков`;
  $("progressFill").style.width=(completed.length/lessons.length*100)+"%";
- let html="", unlocked=0;
- lessons.forEach((l,i)=>{let done=completed.includes(i),open=i===0||completed.includes(i-1);if(open)unlocked++;
- html+=`<div class="unit"><div class="unit-head"><h2>${i===0?"Основы английского":i===7?"Закрепление":"Продолжение курса"}</h2>${i===0?'<span class="unit-tag">A0 → A1</span>':""}</div>
- <div class="lesson ${open?"":"locked"}"><div class="lesson-icon">${done?"✓":open?"📘":"🔒"}</div><div class="lesson-info"><div class="lesson-title">${i+1}. ${l.title}</div><div class="lesson-desc">${l.desc} · 5 заданий</div><div class="status">${done?"Урок пройден":open?"Доступен":"Сначала пройди предыдущий урок"}</div></div><button class="start" ${open?"":"disabled"} onclick="begin(${i})">${done?"Повторить": "Начать"}</button></div></div>`});
+ let html="";
+ lessons.forEach((l,i)=>{
+  let done=completed.includes(i);
+  let open=i===0||completed.includes(i-1);
+  html+=`<div class="unit">
+   <div class="unit-head">
+    <h2>${i===0?"Основы английского":i===7?"Закрепление":"Продолжение курса"}</h2>
+    ${i===0?'<span class="unit-tag">A0 → A1</span>':""}
+   </div>
+   <div class="lesson ${open?"":"locked"}">
+    <div class="lesson-icon">${done?"✓":open?"📘":"🔒"}</div>
+    <div class="lesson-info">
+     <div class="lesson-title">${i+1}. ${l.title}</div>
+     <div class="lesson-desc">${l.desc} · 5 заданий</div>
+     <div class="status">${done?"Урок пройден":open?"Доступен":"Сначала пройди предыдущий урок"}</div>
+    </div>
+    <button class="start" ${open?"":"disabled"} onclick="begin(${i})">${done?"Повторить":"Начать"}</button>
+   </div>
+  </div>`;
+ });
  $("lessonList").innerHTML=html;
 }
-function begin(i){currentLesson=i;step=0;correctCount=0;show("study");renderQuestion()}
-function renderQuestion(){
- let q=lessons[currentLesson].items[step];selected=null;checked=false;
- $("lessonName").textContent=lessons[currentLesson].title;$("stepLabel").textContent=`${step+1}/${lessons[currentLesson].items.length}`;
- $("stepFill").style.width=(step/lessons[currentLesson].items.length*100)+"%";
- $("qType").textContent="ВЫБЕРИ ПРАВИЛЬНЫЙ ОТВЕТ";$("prompt").textContent=q[0];$("hint").textContent="Выбери один правильный ответ.";
- $("answerArea").innerHTML=q[2].map((a,n)=>`<button class="answer" data-n="${n}">${a}</button>`).join("");
- [...$("answerArea").querySelectorAll(".answer")].forEach(b=>b.onclick=()=>{if(checked)return;selected=Number(b.dataset.n);[...$("answerArea").children].forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("checkBtn").disabled=false});
- $("feedback").className="feedback";$("feedback").textContent="";$("checkBtn").textContent="Проверить";$("checkBtn").disabled=true;
+
+function begin(i){
+ currentLesson=i;
+ step=0;
+ correctCount=0;
+ show("study");
+ renderQuestion();
 }
+
+function renderQuestion(){
+ let q=lessons[currentLesson].items[step];
+ selected=null;
+ checked=false;
+
+ $("lessonName").textContent=lessons[currentLesson].title;
+ $("stepLabel").textContent=`${step+1}/${lessons[currentLesson].items.length}`;
+ $("stepFill").style.width=(step/lessons[currentLesson].items.length*100)+"%";
+ $("qType").textContent="ВЫБЕРИ ПРАВИЛЬНЫЙ ОТВЕТ";
+ $("prompt").textContent=q[0];
+ $("hint").textContent="Выбери один правильный ответ.";
+
+ $("answerArea").innerHTML=q[3].map((a,n)=>
+  `<button class="answer" data-n="${n}">${a}</button>`
+ ).join("");
+
+ [...$("answerArea").querySelectorAll(".answer")].forEach(b=>{
+  b.onclick=()=>{
+   if(checked)return;
+   selected=Number(b.dataset.n);
+   [...$("answerArea").children].forEach(x=>x.classList.remove("selected"));
+   b.classList.add("selected");
+   $("checkBtn").disabled=false;
+  };
+ });
+
+ $("feedback").className="feedback";
+ $("feedback").textContent="";
+ $("checkBtn").textContent="Проверить";
+ $("checkBtn").disabled=true;
+}
+
 $("checkBtn").onclick=()=>{
  let q=lessons[currentLesson].items[step];
- if(!checked){checked=true;let chosen=$("answerArea").children[selected];let isCorrect=chosen.textContent===q[1];if(isCorrect){correctCount++;chosen.classList.add("correct")}else{chosen.classList.add("wrong");[...$("answerArea").children].forEach(b=>{if(b.textContent===q[1])b.classList.add("correct")})}
- $("feedback").textContent=(isCorrect?"Верно! ":"Пока неверно. ")+q[3];$("feedback").className="feedback show "+(isCorrect?"good":"bad");$("checkBtn").textContent=step===lessons[currentLesson].items.length-1?"Завершить урок":"Дальше";return}
- if(step<lessons[currentLesson].items.length-1){step++;renderQuestion()}else{if(correctCount>=4&&!completed.includes(currentLesson)){completed.push(currentLesson);save()}$("doneText").textContent=`Правильных ответов: ${correctCount} из 5. ${correctCount>=4?"Урок засчитан. Отличная работа!":"Урок пока не засчитан. Повтори материал и попробуй ещё раз."}`;show("done")}
+
+ if(!checked){
+  if(selected===null)return;
+
+  checked=true;
+  let chosen=$("answerArea").children[selected];
+  let isCorrect=chosen.textContent===q[1];
+
+  if(isCorrect){
+   correctCount++;
+   chosen.classList.add("correct");
+  }else{
+   chosen.classList.add("wrong");
+   [...$("answerArea").children].forEach(b=>{
+    if(b.textContent===q[1])b.classList.add("correct");
+   });
+  }
+
+  $("feedback").textContent=(isCorrect?"Верно! ":"Пока неверно. ")+q[4];
+  $("feedback").className="feedback show "+(isCorrect?"good":"bad");
+  $("checkBtn").textContent=step===lessons[currentLesson].items.length-1?"Завершить урок":"Дальше";
+  return;
+ }
+
+ if(step<lessons[currentLesson].items.length-1){
+  step++;
+  renderQuestion();
+ }else{
+  if(correctCount>=4&&!completed.includes(currentLesson)){
+   completed.push(currentLesson);
+   save();
+  }
+
+  $("doneText").textContent=`Правильных ответов: ${correctCount} из 5. ${correctCount>=4?"Урок засчитан. Отличная работа!":"Урок пока не засчитан. Повтори материал и попробуй ещё раз."}`;
+  show("done");
+ }
 };
-$("backBtn").onclick=()=>{show("home");renderHome()};
-$("continueBtn").onclick=()=>{show("home");renderHome()};
+
+$("backBtn").onclick=()=>{
+ show("home");
+ renderHome();
+};
+
+$("continueBtn").onclick=()=>{
+ show("home");
+ renderHome();
+};
+
 renderHome();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+ });
+}
 </script>
-</body></html>
+</body>
+</html>
