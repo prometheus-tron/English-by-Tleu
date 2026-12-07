@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#58b368">
+<link rel="manifest" href="manifest.webmanifest">
+<title>English — уроки</title>
+<style>
+:root{--green:#58b368;--dark:#234b32;--pale:#eaf7ed;--ink:#202a23;--muted:#6e7c72;--line:#e4ebe5;--white:#fff;--red:#d9534f}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f5;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:560px;margin:auto;min-height:100vh;background:#fff;display:flex;flex-direction:column}
+header{padding:22px 20px 16px;background:linear-gradient(135deg,#eaf7ed,#f7fbf7);border-bottom:1px solid var(--line)}
+.brand{font-weight:850;font-size:25px;color:var(--dark);letter-spacing:-.6px}.sub{font-size:13px;color:var(--muted);margin-top:4px}
+main{padding:18px 18px 34px;flex:1}.progress-wrap{margin:4px 0 22px}.progress-top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}.bar{height:9px;border-radius:20px;background:#e8eee9;overflow:hidden}.fill{height:100%;background:var(--green);width:0%;transition:width .25s}
+h1{font-size:23px;margin:0 0 7px;letter-spacing:-.5px}h2{font-size:18px;margin:0 0 8px}.muted{color:var(--muted);font-size:14px;line-height:1.45}
+.unit{margin-top:22px}.unit-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.unit-tag{font-size:11px;font-weight:800;color:#477b53;background:var(--pale);padding:6px 9px;border-radius:20px}
+.lesson{display:flex;align-items:center;gap:13px;padding:13px 12px;border:1px solid var(--line);border-radius:16px;margin:9px 0;background:#fff}
+.lesson.locked{opacity:.48;background:#fafcfa}.lesson-icon{width:43px;height:43px;border-radius:14px;background:var(--pale);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.lesson-info{flex:1}.lesson-title{font-weight:750;font-size:15px}.lesson-desc{font-size:12px;color:var(--muted);margin-top:3px}.status{font-size:12px;color:#568360;font-weight:700}
+button{font:inherit;border:0;cursor:pointer}.start{background:var(--green);color:white;border-radius:13px;padding:11px 15px;font-weight:750}.start:disabled{background:#cbd5cd}
+.primary{width:100%;padding:15px;border-radius:14px;background:var(--green);color:white;font-weight:800;font-size:16px;margin-top:18px}.secondary{background:#eef4ef;color:var(--dark);border-radius:12px;padding:12px 15px;font-weight:700}
+.screen{display:none}.screen.active{display:block}.topline{display:flex;align-items:center;gap:12px;margin-bottom:22px}.back{width:38px;height:38px;border-radius:12px;background:#f0f5f0;font-size:20px;color:var(--dark)}.lesson-progress{flex:1}
+.question-count{font-size:12px;color:var(--muted);margin-bottom:8px}.prompt{font-size:24px;font-weight:800;line-height:1.25;margin:12px 0 8px}.hint{color:var(--muted);font-size:14px;margin-bottom:20px}
+.answers{display:grid;gap:10px}.answer{padding:15px;border:2px solid var(--line);border-radius:14px;text-align:left;background:#fff;font-weight:650;color:var(--ink)}.answer.selected{border-color:var(--green);background:var(--pale)}.answer.correct{border-color:var(--green);background:#e4f5e7}.answer.wrong{border-color:var(--red);background:#fff0ef}
+.feedback{margin-top:15px;padding:13px;border-radius:12px;font-size:14px;display:none}.feedback.show{display:block}.feedback.good{background:#e8f7eb;color:#285d35}.feedback.bad{background:#fff0ef;color:#913c38}
+.word-input{width:100%;padding:16px;border:2px solid var(--line);border-radius:14px;font-size:18px;outline:none}.word-input:focus{border-color:var(--green)}
+.complete{text-align:center;padding:34px 10px}.complete .emoji{font-size:58px;margin-bottom:14px}.complete h1{font-size:28px}.complete p{color:var(--muted);line-height:1.5}
+footer{padding:13px 18px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:11px}
+@media(min-width:560px){body{padding:18px 0}.app{border-radius:24px;overflow:hidden;box-shadow:0 12px 50px #1c3b2414;min-height:calc(100vh - 36px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">English<span style="color:var(--green)">.</span></div><div class="sub">Короткие уроки. Реальный прогресс.</div></header>
+<main>
+<section id="home" class="screen active">
+  <div class="progress-wrap"><div class="progress-top"><span>Твой прогресс</span><b id="progressLabel">0 из 8 уроков</b></div><div class="bar"><div class="fill" id="progressFill"></div></div></div>
+  <h1>Продолжим обучение?</h1><div class="muted">Начни с основ и двигайся шаг за шагом. Каждый урок закрепляет предыдущий материал.</div>
+  <div id="lessonList"></div>
+</section>
+<section id="study" class="screen">
+  <div class="topline"><button class="back" id="backBtn" aria-label="Назад">‹</button><div class="lesson-progress"><div class="progress-top"><span id="lessonName">Урок</span><b id="stepLabel">1/5</b></div><div class="bar"><div class="fill" id="stepFill"></div></div></div></div>
+  <div class="question-count" id="qType">ВЫБЕРИ ПРАВИЛЬНЫЙ ОТВЕТ</div>
+  <div class="prompt" id="prompt"></div><div class="hint" id="hint"></div>
+  <div id="answerArea" class="answers"></div>
+  <div id="feedback" class="feedback"></div>
+  <button class="primary" id="checkBtn" disabled>Проверить</button>
+</section>
+<section id="done" class="screen">
+  <div class="complete"><div class="emoji">🎉</div><h1>Урок завершён!</h1><p id="doneText">Отличная работа. Повторение помогает знаниям закрепиться.</p><button class="primary" id="continueBtn">К списку уроков</button></div>
+</section>
+</main>
+<footer>Только уроки английского · Версия 1.0</footer>
+</div>
+<script>
+const lessons = [
+ {title:"Приветствия",desc:"Hello, goodbye, how are you",items:[
+  ["Выбери перевод: Hello","Привет","Пока",["Привет","Пока","Спасибо"],"Hello означает «Привет»."],
+  ["Как сказать «Спасибо»?","Thank you","Please",["Thank you","Please","Sorry"],"Thank you — спасибо."],
+  ["Выбери перевод: Goodbye","До свидания","Доброе утро",["До свидания","Доброе утро","Спокойной ночи"],"Goodbye — до свидания."],
+  ["Заполни пропуск: ___ are you?","How","What",["How","Who","Where"],"How are you? — Как дела?"],
+  ["Как ответить «Хорошо, спасибо»?","I'm fine, thank you","My name is Anna",["I'm fine, thank you","Goodbye","See you yesterday"],"I'm fine, thank you — Хорошо, спасибо."]
+ ]},
+ {title:"Знакомство",desc:"Имя и простые фразы",items:[
+  ["Как сказать «Меня зовут Анна»?","My name is Anna","I am Anna name",["My name is Anna","I am Anna name","Name my Anna"],"My name is… — Меня зовут…"],
+  ["Выбери перевод: Nice to meet you","Приятно познакомиться","Как тебя зовут?","Приятно познакомиться",["Приятно познакомиться","Где ты живёшь?","До завтра"],"Nice to meet you — Приятно познакомиться."],
+  ["Как спросить «Как тебя зовут?»","What is your name?","How old are you?",["What is your name?","How old are you?","Where are you?"],"What is your name? — Как тебя зовут?"],
+  ["Выбери правильный вариант: I ___ Alex.","am","is",["am","is","are"],"С местоимением I используется am."],
+  ["Переведи: I am from Kazakhstan","Я из Казахстана","Я живу в Англии",["Я из Казахстана","Я говорю по-английски","Я люблю Казахстан"],"I am from… — Я из…"]
+ ]},
+ {title:"Числа 1–10",desc:"Счёт и простые числа",items:[
+  ["Как будет «один»?","one","two",["one","two","three"],"One — один."],
+  ["Как будет «пять»?","five","four",["five","four","six"],"Five — пять."],
+  ["Выбери перевод: eight","восемь","семь",["восемь","семь","девять"],"Eight — восемь."],
+  ["Как будет «десять»?","ten","two",["ten","two","three"],"Ten — десять."],
+  ["Какое число идёт после six?","seven","nine",["seven","nine","four"],"После six (шесть) идёт seven (семь)."]
+ ]},
+ {title:"Местоимения",desc:"I, you, he, she, it",items:[
+  ["I — это…","я","ты",["я","ты","мы"],"I — я."],
+  ["Как сказать «она»?","she","he",["she","he","it"],"She — она."],
+  ["He — это…","он","она",["он","она","они"],"He — он."],
+  ["Выбери: ___ are my friend. (ты)","You","They",["You","They","We"],"You — ты или вы."],
+  ["It обычно означает…","оно / это","они",["оно / это","мы","он"],"It используется для предметов, животных и явлений."]
+ ]},
+ {title:"Глагол to be",desc:"am, is, are",items:[
+  ["I ___ happy.","am","is",["am","is","are"],"I am."],
+  ["She ___ a student.","is","are",["is","are","am"],"She is."],
+  ["They ___ friends.","are","is",["are","is","am"],"They are."],
+  ["Переведи: He is tired","Он устал","Она устала",["Он устал","Она устала","Я устал"],"He is tired — Он устал."],
+  ["Выбери правильное: We ___ ready.","are","am",["are","am","is"],"We are."]
+ ]},
+ {title:"Предметы вокруг нас",desc:"Дом и повседневные вещи",items:[
+  ["Book — это…","книга","стол",["книга","стол","окно"],"Book — книга."],
+  ["Как будет «стол»?","table","chair",["table","chair","door"],"Table — стол."],
+  ["Window — это…","окно","дверь",["окно","дверь","стул"],"Window — окно."],
+  ["Как будет «вода»?","water","bread",["water","bread","milk"],"Water — вода."],
+  ["Выбери перевод: chair","стул","стол",["стул","стол","кровать"],"Chair — стул."]
+ ]},
+ {title:"Простые предложения",desc:"Собираем первые фразы",items:[
+  ["Переведи: I like tea","Мне нравится чай","Я хочу воду",["Мне нравится чай","Я хочу воду","Я пью молоко"],"I like… — Мне нравится…"],
+  ["Как сказать «Я студент»?","I am a student","I is student",["I am a student","I is student","I are a student"],"Перед профессией или ролью в единственном числе часто нужен a."],
+  ["Выбери: She likes music","Ей нравится музыка","Он любит спорт",["Ей нравится музыка","Он любит спорт","Я люблю музыку"],"She likes music — Ей нравится музыка."],
+  ["Как сказать «Это мой дом»?","This is my house","That are my house",["This is my house","That are my house","This my house is"],"This is my… — Это мой/моя…"],
+  ["Переведи: We are happy","Мы счастливы","Они счастливы",["Мы счастливы","Они счастливы","Вы счастливы"],"We are happy — Мы счастливы."]
+ ]},
+ {title:"Повторение A1",desc:"Проверяем основы",items:[
+  ["Как сказать «Доброе утро»?","Good morning","Good night",["Good morning","Good night","Good evening"],"Good morning — Доброе утро."],
+  ["Выбери: They ___ from Spain.","are","is",["are","is","am"],"They are."],
+  ["Переведи: What is your name?","Как тебя зовут?","Сколько тебе лет?",["Как тебя зовут?","Сколько тебе лет?","Откуда ты?"],"What is your name? — Как тебя зовут?"],
+  ["Как будет «девять»?","nine","nineteen",["nine","nineteen","ninety"],"Nine — девять."],
+  ["Выбери правильное: I ___ English.","like","likes",["like","likes","liking"],"С I используем like, без -s."]
+ ]}
+];
+let completed = JSON.parse(localStorage.getItem("eng_completed")||"[]");
+let currentLesson=0, step=0, selected=null, correctCount=0, checked=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function save(){localStorage.setItem("eng_completed",JSON.stringify(completed))}
+function renderHome(){
+ $("progressLabel").textContent=`${completed.length} из ${lessons.length} уроков`;
+ $("progressFill").style.width=(completed.length/lessons.length*100)+"%";
+ let html="", unlocked=0;
+ lessons.forEach((l,i)=>{let done=completed.includes(i),open=i===0||completed.includes(i-1);if(open)unlocked++;
+ html+=`<div class="unit"><div class="unit-head"><h2>${i===0?"Основы английского":i===7?"Закрепление":"Продолжение курса"}</h2>${i===0?'<span class="unit-tag">A0 → A1</span>':""}</div>
+ <div class="lesson ${open?"":"locked"}"><div class="lesson-icon">${done?"✓":open?"📘":"🔒"}</div><div class="lesson-info"><div class="lesson-title">${i+1}. ${l.title}</div><div class="lesson-desc">${l.desc} · 5 заданий</div><div class="status">${done?"Урок пройден":open?"Доступен":"Сначала пройди предыдущий урок"}</div></div><button class="start" ${open?"":"disabled"} onclick="begin(${i})">${done?"Повторить": "Начать"}</button></div></div>`});
+ $("lessonList").innerHTML=html;
+}
+function begin(i){currentLesson=i;step=0;correctCount=0;show("study");renderQuestion()}
+function renderQuestion(){
+ let q=lessons[currentLesson].items[step];selected=null;checked=false;
+ $("lessonName").textContent=lessons[currentLesson].title;$("stepLabel").textContent=`${step+1}/${lessons[currentLesson].items.length}`;
+ $("stepFill").style.width=(step/lessons[currentLesson].items.length*100)+"%";
+ $("qType").textContent="ВЫБЕРИ ПРАВИЛЬНЫЙ ОТВЕТ";$("prompt").textContent=q[0];$("hint").textContent="Выбери один правильный ответ.";
+ $("answerArea").innerHTML=q[2].map((a,n)=>`<button class="answer" data-n="${n}">${a}</button>`).join("");
+ [...$("answerArea").querySelectorAll(".answer")].forEach(b=>b.onclick=()=>{if(checked)return;selected=Number(b.dataset.n);[...$("answerArea").children].forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("checkBtn").disabled=false});
+ $("feedback").className="feedback";$("feedback").textContent="";$("checkBtn").textContent="Проверить";$("checkBtn").disabled=true;
+}
+$("checkBtn").onclick=()=>{
+ let q=lessons[currentLesson].items[step];
+ if(!checked){checked=true;let chosen=$("answerArea").children[selected];let isCorrect=chosen.textContent===q[1];if(isCorrect){correctCount++;chosen.classList.add("correct")}else{chosen.classList.add("wrong");[...$("answerArea").children].forEach(b=>{if(b.textContent===q[1])b.classList.add("correct")})}
+ $("feedback").textContent=(isCorrect?"Верно! ":"Пока неверно. ")+q[3];$("feedback").className="feedback show "+(isCorrect?"good":"bad");$("checkBtn").textContent=step===lessons[currentLesson].items.length-1?"Завершить урок":"Дальше";return}
+ if(step<lessons[currentLesson].items.length-1){step++;renderQuestion()}else{if(correctCount>=4&&!completed.includes(currentLesson)){completed.push(currentLesson);save()}$("doneText").textContent=`Правильных ответов: ${correctCount} из 5. ${correctCount>=4?"Урок засчитан. Отличная работа!":"Урок пока не засчитан. Повтори материал и попробуй ещё раз."}`;show("done")}
+};
+$("backBtn").onclick=()=>{show("home");renderHome()};
+$("continueBtn").onclick=()=>{show("home");renderHome()};
+renderHome();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>

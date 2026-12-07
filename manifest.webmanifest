@@ -1,0 +1,9 @@
+{
+  "name": "English — уроки",
+  "short_name": "English",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f8f5",
+  "theme_color": "#58b368",
+  "description": "Минималистичное приложение для последовательного изучения английского языка"
+}
